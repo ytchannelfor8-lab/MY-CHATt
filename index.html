@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>R7 GFX SYSTEM - Download Complete Project</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #000000 0%, #0a0a2a 100%);
+            color: #00BFFF;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(26, 26, 26, 0.95);
+            border-radius: 15px;
+            border: 2px solid #00BFFF;
+            box-shadow: 0 0 30px rgba(0, 191, 255, 0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(90deg, #000000 0%, #001a33 100%);
+            padding: 30px;
+            text-align: center;
+            border-bottom: 2px solid #00BFFF;
+        }
+        
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 15px #00BFFF;
+            color: #00BFFF;
+        }
+        
+        .header p {
+            color: #66d9ff;
+            font-size: 1.2em;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 30px;
+            gap: 30px;
+        }
+        
+        .left-panel {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #00BFFF;
+        }
+        
+        .right-panel {
+            flex: 2;
+            min-width: 300px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #00BFFF;
+        }
+        
+        h2 {
+            color: #00BFFF;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #00BFFF;
+            font-size: 1.8em;
+        }
+        
+        h3 {
+            color: #66d9ff;
+            margin: 20px 0 10px 0;
+            font-size: 1.3em;
+        }
+        
+        .file-tree {
+            background: #000;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            font-family: 'Courier New', monospace;
+            color: #00ff88;
+            max-height: 500px;
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+        
+        .file-tree ul {
+            list-style: none;
+            padding-left: 20px;
+        }
+        
+        .file-tree li {
+            margin: 5px 0;
+        }
+        
+        .folder::before {
+            content: "📁 ";
+            margin-right: 5px;
+        }
+        
+        .file::before {
+            content: "📄 ";
+            margin-right: 5px;
+        }
+        
+        .java-file::before {
+            content: "☕ ";
+            color: #ff6b6b;
+        }
+        
+        .xml-file::before {
+            content: "📋 ";
+            color: #4ecdc4;
+        }
+        
+        .dat-file::before {
+            content: "💾 ";
+            color: #ffe66d;
+        }
+        
+        .instructions {
+            background: rgba(0, 30, 60, 0.5);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #00BFFF;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+            margin: 15px 0;
+        }
+        
+        .instructions li {
+            margin: 10px 0;
+            color: #cccccc;
+        }
+        
+        .download-btn {
+            display: block;
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(90deg, #00BFFF 0%, #0088cc 100%);
+            color: #000;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 30px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .download-btn:hover {
+            background: linear-gradient(90deg, #00ccff 0%, #0099ff 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 191, 255, 0.4);
+        }
+        
+        .download-btn:active {
+            transform: translateY(-1px);
+        }
+        
+        .status {
+            text-align: center;
+            margin-top: 15px;
+            color: #66d9ff;
+            font-size: 1.1em;
+            min-height: 30px;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .feature {
+            background: rgba(0, 40, 80, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #0066cc;
+        }
+        
+        .feature h4 {
+            color: #00BFFF;
+            margin-bottom: 10px;
+        }
+        
+        .feature p {
+            color: #aaddff;
+            font-size: 0.95em;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .file-tree {
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>R7 GFX SYSTEM</h1>
+            <p>Complete Android Project with Shizuku + Overlay + Material 3</p>
+            <p style="color: #ff9900; margin-top: 10px;">Black + Neon Blue Theme</p>
+        </div>
+        
+        <div class="content">
+            <div class="left-panel">
+                <h2>📁 Project Structure</h2>
+                <div class="file-tree" id="fileTree">
+                    <!-- File tree will be generated here -->
+                </div>
+                
+                <h3 style="margin-top: 20px;">📦 Files Included</h3>
+                <ul style="color: #cccccc; padding-left: 20px;">
+                    <li>✅ 7 Java Classes</li>
+                    <li>✅ 4 XML Layouts</li>
+                    <li>✅ 3 Drawable XMLs</li>
+                    <li>✅ 3 Values XMLs</li>
+                    <li>✅ 6 Asset Files (.dat)</li>
+                    <li>✅ AndroidManifest.xml</li>
+                    <li>✅ Build Configuration</li>
+                </ul>
+            </div>
+            
+            <div class="right-panel">
+                <h2>⚙️ Features</h2>
+                <div class="features">
+                    <div class="feature">
+                        <h4>🔌 Shizuku Integration</h4>
+                        <p>Full Shizuku API integration with permission handling and connection monitoring</p>
+                    </div>
+                    <div class="feature">
+                        <h4>🌀 Floating Overlay</h4>
+                        <p>Movable bubble overlay with interactive popup controls</p>
+                    </div>
+                    <div class="feature">
+                        <h4>🔄 File Replacement</h4>
+                        <p>Complete file replacement engine for graphics files</p>
+                    </div>
+                    <div class="feature">
+                        <h4>🎨 Material 3 Theme</h4>
+                        <p>Black background with Neon Blue accents - fully themed</p>
+                    </div>
+                </div>
+                
+                <div class="instructions">
+                    <h3>📋 Instructions</h3>
+                    <ul>
+                        <li><strong>1.</strong> Download the ZIP file</li>
+                        <li><strong>2.</strong> Extract to your AndroidIDE projects folder</li>
+                        <li><strong>3.</strong> Open project in AndroidIDE</li>
+                        <li><strong>4.</strong> Build and install on your device</li>
+                        <li><strong>5.</strong> Install Shizuku app separately</li>
+                        <li><strong>6.</strong> Grant all required permissions</li>
+                    </ul>
+                </div>
+                
+                <button class="download-btn" onclick="generateAndDownloadZip()">
+                    ⬇️ DOWNLOAD R7-GFX-SYSTEM.zip
+                </button>
+                
+                <div class="status" id="status">
+                    Ready to download...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Function to generate file tree
+        function generateFileTree() {
+            const structure = {
+                "R7-GFX-SYSTEM/": {
+                    "app/": {
+                        "src/": {
+                            "main/": {
+                                "java/com/r7gfx/": {
+                                    "MainActivity.java": "java",
+                                    "OptionActivity.java": "java",
+                                    "ShizukuManager.java": "java",
+                                    "OverlayService.java": "java",
+                                    "OverlayPopupWindow.java": "java",
+                                    "FileReplaceManager.java": "java",
+                                    "BubbleTouchListener.java": "java"
+                                },
+                                "res/": {
+                                    "layout/": {
+                                        "activity_main.xml": "xml",
+                                        "activity_option.xml": "xml",
+                                        "overlay_bubble.xml": "xml",
+                                        "overlay_popup.xml": "xml"
+                                    },
+                                    "drawable/": {
+                                        "rounded_button_blue.xml": "xml",
+                                        "bubble_background.xml": "xml",
+                                        "popup_background.xml": "xml"
+                                    },
+                                    "values/": {
+                                        "colors.xml": "xml",
+                                        "strings.xml": "xml",
+                                        "styles.xml": "xml"
+                                    },
+                                    "mipmap/": {
+                                        "ic_launcher.xml": "xml"
+                                    }
+                                },
+                                "assets/": {
+                                    "brutal_loc_login.dat": "dat",
+                                    "brutal_loc_lobby.dat": "dat",
+                                    "brutal_loc_island.dat": "dat",
+                                    "brutal_nonloc_login.dat": "dat",
+                                    "brutal_nonloc_lobby.dat": "dat",
+                                    "brutal_nonloc_island.dat": "dat"
+                                }
+                            },
+                            "AndroidManifest.xml": "xml"
+                        },
+                        "build.gradle": "gradle"
+                    },
+                    "build.gradle": "gradle"
+                }
+            };
+
+            function createTree(obj, indent = '') {
+                let html = '<ul>';
+                for (const [key, value] of Object.entries(obj)) {
+                    if (typeof value === 'object') {
+                        html += `<li class="folder">${key}`;
+                        html += createTree(value, indent + '&nbsp;&nbsp;&nbsp;&nbsp;');
+                        html += '</li>';
+                    } else {
+                        const fileClass = value === 'java' ? 'java-file' : 
+                                         value === 'xml' ? 'xml-file' : 
+                                         value === 'dat' ? 'dat-file' : 'file';
+                        html += `<li class="file ${fileClass}">${key}</li>`;
+                    }
+                }
+                html += '</ul>';
+                return html;
+            }
+
+            document.getElementById('fileTree').innerHTML = createTree(structure);
+        }
+
+        // Generate file tree on page load
+        window.onload = generateFileTree;
+
+        // All project files
+        const projectFiles = {
+            // Java Files
+            "app/src/main/java/com/r7gfx/MainActivity.java": `package com.r7gfx;
+
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.os.Build;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.widget.TextView;
+import android.widget.Toast;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.cardview.widget.CardView;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+
+public class MainActivity extends AppCompatActivity {
+    
+    private TextView shizukuStatus;
+    private CardView cardBrutalLoc, cardBrutalNonLoc;
+    private ShizukuManager shizukuManager;
+    
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+        
+        shizukuStatus = findViewById(R.id.shizukuStatus);
+        cardBrutalLoc = findViewById(R.id.cardBrutalLoc);
+        cardBrutalNonLoc = findViewById(R.id.cardBrutalNonLoc);
+        TextView footer = findViewById(R.id.footerText);
+        
+        footer.setText("Made by Rudra");
+        
+        shizukuManager = new ShizukuManager(this);
+        
+        cardBrutalLoc.setOnClickListener(v -> {
+            if (!shizukuManager.isConnected()) {
+                showShizukuDialog();
+                return;
+            }
+            startOptionActivity("brutal_loc");
+        });
+        
+        cardBrutalNonLoc.setOnClickListener(v -> {
+            if (!shizukuManager.isConnected()) {
+                showShizukuDialog();
+                return;
+            }
+            startOptionActivity("brutal_nonloc");
+        });
+        
+        checkPermissions();
+    }
+    
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateShizukuStatus();
+    }
+    
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (shizukuManager != null) {
+            shizukuManager.unbind();
+        }
+    }
+    
+    private void checkPermissions() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
+            requestOverlayPermission();
+        }
+        
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            if (!android.os.Environment.isExternalStorageManager()) {
+                requestStoragePermission();
+            }
+        } else {
+            if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.WRITE_EXTERNAL_STORAGE) 
+                    != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this,
+                    new String[]{android.Manifest.permission.WRITE_EXTERNAL_STORAGE},
+                    100);
+            }
+        }
+    }
+    
+    private void requestOverlayPermission() {
+        Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION);
+        startActivity(intent);
+    }
+    
+    private void requestStoragePermission() {
+        Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
+        startActivity(intent);
+    }
+    
+    private void updateShizukuStatus() {
+        if (shizukuManager.isConnected()) {
+            shizukuStatus.setText("Shizuku Connected");
+            shizukuStatus.setTextColor(Color.parseColor("#00BFFF"));
+        } else {
+            shizukuStatus.setText("Shizuku Not Connected");
+            shizukuStatus.setTextColor(Color.RED);
+        }
+    }
+    
+    private void showShizukuDialog() {
+        new AlertDialog.Builder(this)
+            .setTitle("Shizuku Required")
+            .setMessage("Shizuku not connected — please connect first.")
+            .setPositiveButton("Connect", (dialog, which) -> {
+                shizukuManager.requestPermission();
+            })
+            .setNegativeButton("Cancel", null)
+            .show();
+    }
+    
+    private void startOptionActivity(String type) {
+        Intent intent = new Intent(this, OptionActivity.class);
+        intent.putExtra("type", type);
+        startActivity(intent);
+    }
+}`,
+
+            "app/src/main/java/com/r7gfx/OptionActivity.java": `package com.r7gfx;
+
+import android.content.Intent;
+import android.os.Build;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.widget.Button;
+import android.widget.TextView;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class OptionActivity extends AppCompatActivity {
+    
+    private String currentType;
+    private ShizukuManager shizukuManager;
+    
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_option);
+        
+        shizukuManager = new ShizukuManager(this);
+        
+        currentType = getIntent().getStringExtra("type");
+        if (currentType == null) {
+            finish();
+            return;
+        }
+        
+        TextView title = findViewById(R.id.titleText);
+        TextView desc = findViewById(R.id.descText);
+        Button startBtn = findViewById(R.id.startBtn);
+        
+        if (currentType.equals("brutal_loc")) {
+            title.setText("BRUTAL LOC");
+            desc.setText("Local graphics configuration");
+        } else {
+            title.setText("BRUTAL NON-LOC");
+            desc.setText("Non-local graphics configuration");
+        }
+        
+        startBtn.setOnClickListener(v -> {
+            if (!shizukuManager.isConnected()) {
+                Toast.makeText(this, "Shizuku not connected", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
+                Toast.makeText(this, "Please grant overlay permission", Toast.LENGTH_SHORT).show();
+                Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION);
+                startActivity(intent);
+            } else {
+                startOverlayService();
+            }
+        });
+    }
+    
+    private void startOverlayService() {
+        Intent serviceIntent = new Intent(this, OverlayService.class);
+        serviceIntent.putExtra("type", currentType);
+        
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(serviceIntent);
+        } else {
+            startService(serviceIntent);
+        }
+        
+        Toast.makeText(this, "Overlay service started", Toast.LENGTH_SHORT).show();
+        finish();
+    }
+    
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (shizukuManager != null) {
+            shizukuManager.unbind();
+        }
+    }
+}`,
+
+            "app/src/main/java/com/r7gfx/ShizukuManager.java": `package com.r7gfx;
+
+import android.content.Context;
+import android.widget.Toast;
+import moe.shizuku.api.Shizuku;
+import java.util.ArrayList;
+import java.util.List;
+
+public class ShizukuManager {
+    
+    private Context context;
+    private boolean isConnected = false;
+    private List<ShizukuConnectionListener> listeners = new ArrayList<>();
+    
+    public interface ShizukuConnect
